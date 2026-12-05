@@ -1,3 +1,5 @@
+import { UserRound } from "lucide-react";
+import OrderList from "../components/OrderList";
 import React from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
@@ -8,7 +10,7 @@ export default function Profile() {
   if (!user) {
     return (
       <div className="cart-empty fade-up">
-        <div className="cart-empty-icon">👤</div>
+        <div className="cart-empty-icon"><UserRound size={32} /></div>
         <h2 style={{ fontSize: "1.2rem" }}>You're not signed in</h2>
         <p style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>
           Please sign in to view your profile.
@@ -81,6 +83,7 @@ export default function Profile() {
           </button>
         </div>
       </div>
+      <OrderList key={user._id} />
     </div>
   );
 }

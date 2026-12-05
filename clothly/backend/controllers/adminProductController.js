@@ -3,7 +3,7 @@ const Product = require("../models/Product");
 // GET /api/admin/products
 exports.adminGetProducts = async (req, res, next) => {
   try {
-    const products = await Product.find({});
+    const products = await Product.find({}).select("-image -description").sort({ createdAt: -1 });
     res.json(products);
   } catch (err) {
     next(err);
@@ -43,16 +43,20 @@ exports.adminCreateProduct = async (req, res, next) => {
 // PUT /api/admin/products/:id
 exports.adminUpdateProduct = async (req, res, next) => {
   try {
-    const p = await Product.findById(req.params.id);
-    if (!p) return res.status(404).json({ message: "Product not found" });
-
-    const updates = ["name", "price", "description", "category", "image", "countInStock"];
-    updates.forEach((k) => {
-      if (req.body[k] !== undefined) p[k] = req.body[k];
-    });
-
-    await p.save();
-    res.json(p);
+    const { expectedStock } = req.body;
+    const filter = { _id: req.params.id };
+    if (expectedStock !== undefined) {
+      if (!Number.isSafeInteger(expectedStock) || expectedStock < 0) {
+        return res.status(400).json({ message: "Invalid expected stock." });
+      }
+      filter.countInStock = expectedStock;
+    }
+    const fields = ["name", "price", "description", "category", "image", "countInStock"];
+    const updates = Object.fromEntries(fields.filter((key) => req.body[key] !== undefined).map((key) => [key, req.body[key]]));
+    const product = await Product.findOneAndUpdate(filter, { $set: updates }, { new: true, runValidators: true });
+    if (!product && expectedStock !== undefined) return res.status(409).json({ message: "Inventory changed. Reload the product before editing stock." });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json(product);
   } catch (err) {
     next(err);
   }
@@ -75,20 +79,6 @@ exports.uploadImage = async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
-    // ── For production: integrate Cloudinary or AWS S3 here ─────────────────
-    // Example with Cloudinary (install cloudinary package first):
-    //
-    // const cloudinary = require("cloudinary").v2;
-    // const result = await new Promise((resolve, reject) => {
-    //   const stream = cloudinary.uploader.upload_stream({ folder: "clothly" },
-    //     (err, result) => (err ? reject(err) : resolve(result))
-    //   );
-    //   stream.end(req.file.buffer);
-    // });
-    // return res.json({ url: result.secure_url });
-    // ────────────────────────────────────────────────────────────────────────
-
-    // Fallback: return as base64 data URL (works on Vercel, not for large images)
     const base64 = req.file.buffer.toString("base64");
     const dataUrl = `data:${req.file.mimetype};base64,${base64}`;
     res.json({ url: dataUrl });

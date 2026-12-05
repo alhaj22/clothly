@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
 export default function Login() {
   const { login } = useAuth();
@@ -8,13 +8,15 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const destination = location.state?.from === "/checkout" ? "/checkout" : "/";
 
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
     const ok = await login(email, password);
     setLoading(false);
-    if (ok) navigate("/");
+    if (ok) navigate(destination, { replace: true });
   };
 
   return (
@@ -69,7 +71,7 @@ export default function Login() {
 
         <div className="auth-footer-text">
           Don't have an account?{" "}
-          <Link to="/register">Create one</Link>
+          <Link to="/register" state={location.state}>Create one</Link>
         </div>
       </div>
     </div>

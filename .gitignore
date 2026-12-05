@@ -11,10 +11,8 @@ yarn-error.log*
 # Environment Variables (NEVER commit real .env)
 # ===========================
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 
 # ===========================
 # React / Create React App
@@ -56,3 +54,5 @@ logs/
 # Testing
 # ===========================
 coverage/
+
+/clothly/frontend/dist/

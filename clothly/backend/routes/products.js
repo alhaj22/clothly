@@ -1,12 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const {
-  getProducts,
-  getProductById,
-} = require("../controllers/productController");
+const { getProducts, getProductById, getProductImage } = require("../controllers/productController");
 
-// Public product routes
 router.get("/", getProducts);
+router.get("/:id/image", getProductImage);
 router.get("/:id", getProductById);
 
 module.exports = router;

@@ -17,10 +17,10 @@ const { protect, admin } = require("../middleware/authMiddleware");
 // The uploadImage controller handles forwarding to the cloud provider.
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
+  limits: { fileSize: 512 * 1024 }, // Fits the JSON product request after base64 encoding
   fileFilter: (_req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) cb(null, true);
-    else cb(new Error("Only image files are allowed"), false);
+    if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) cb(null, true);
+    else cb(Object.assign(new Error("Choose a JPEG, PNG, or WebP image."), { status: 400 }), false);
   },
 });
 

@@ -14,10 +14,17 @@ const orderSchema = new mongoose.Schema(
     items: [orderItemSchema],
     total: { type: Number, required: true },
     address: { type: String },
+    checkoutId: String,
+    subtotal: Number,
+    shipping: Number,
+    paymentMethod: { type: String, enum: ["cash_on_delivery"] },
     status: { type: String, default: "Pending" },
     paidAt: Date,
   },
   { timestamps: true }
 );
+
+orderSchema.index({ user: 1, checkoutId: 1 }, { unique: true, partialFilterExpression: { checkoutId: { $type: "string" } } });
+orderSchema.index({ user: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Order", orderSchema);

@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const raw = localStorage.getItem("user");
-      return raw ? JSON.parse(raw) : null;
+      return raw && localStorage.getItem("token") ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
@@ -18,6 +18,21 @@ export function AuthProvider({ children }) {
     if (user) localStorage.setItem("user", JSON.stringify(user));
     else localStorage.removeItem("user");
   }, [user]);
+
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(undefined, (error) => {
+      const token = localStorage.getItem("token");
+      const sent = error.config?.headers?.Authorization;
+      if (error.response?.status === 401 && token && sent === `Bearer ${token}` &&
+          !["/api/auth/login", "/api/auth/register"].includes(error.config.url)) {
+        localStorage.removeItem("token");
+        setUser(null);
+        toast.info("Your session expired. Please sign in again.");
+      }
+      return Promise.reject(error);
+    });
+    return () => api.interceptors.response.eject(interceptor);
+  }, []);
 
   const login = async (email, password) => {
     try {

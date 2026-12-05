@@ -7,15 +7,17 @@ const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
 const adminProductRoutes = require("./routes/adminProducts");
 const orderRoutes = require("./routes/orders");
+const Order = require("./models/Order");
+const User = require("./models/User");
 const { errorHandler } = require("./middleware/errorHandler");
 
 dotenv.config();
-connectDB();
+
 
 const app = express();
 
 // ── Middleware ──────────────────────────────────────────────────────────────
-app.use(express.json());
+app.use(express.json({ limit: "800kb" }));
 app.use(express.urlencoded({ extended: true }));
 
 if (process.env.NODE_ENV !== "production") {
@@ -26,7 +28,7 @@ if (process.env.NODE_ENV !== "production") {
 // Allow the deployed frontend URL + localhost during development
 const allowedOrigins = [
   process.env.CLIENT_URL,          // e.g. https://clothly.vercel.app
-  "http://localhost:3000",
+  process.env.NODE_ENV !== "production" && "http://localhost:3000",
 ].filter(Boolean);
 
 app.use(
@@ -42,6 +44,13 @@ app.use(
 );
 
 // ── Routes ──────────────────────────────────────────────────────────────────
+app.use("/api", async (_req, _res, next) => {
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+  await connectDB();
+  await Promise.all([Order.init(), User.init()]);
+  next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/admin/products", adminProductRoutes);
@@ -55,9 +64,9 @@ app.use(errorHandler);
 
 // ── Local Development Server ─────────────────────────────────────────────────
 // On Vercel this file is imported as a module; app.listen() is NOT called.
-if (process.env.NODE_ENV !== "production") {
+if (require.main === module && !process.env.VERCEL) {
   const PORT = process.env.PORT || 5001;
-  app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
+  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 }
 
 // Export for Vercel serverless handler

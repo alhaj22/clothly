@@ -6,7 +6,8 @@ import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";   // global design system (variables, typography, utilities)
-import "./App.css";     // component-specific styles
+import "./App.css";
+import "./store.css";     // component-specific styles
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 

@@ -1,15 +1,12 @@
 const mongoose = require("mongoose");
 
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
-      // options are not necessary with mongoose v7+
+let connection;
+module.exports = function connectDB() {
+  if (!connection) {
+    connection = mongoose.connect(process.env.MONGO_URI).catch((error) => {
+      connection = undefined;
+      throw error;
     });
-    console.log(`DB : connected `);
-  } catch (error) {
-    console.error("MongoDB connection error:", error.message);
-    process.exit(1);
   }
+  return connection;
 };
-
-module.exports = connectDB;

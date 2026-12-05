@@ -1,6 +1,7 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/Header";
+import { Link } from "react-router-dom";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -23,9 +24,9 @@ function AdminRoute({ children }) {
 
 function App() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+    <div className="store-shell">
       <Header />
-      <main className="container" style={{ flex: 1, padding: "2rem 24px 4rem" }}>
+      <main className="store-main">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
@@ -40,6 +41,7 @@ function App() {
           <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
           <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
           <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
+          <Route path="*" element={<div className="store-empty"><h1>Page not found</h1><Link to="/shop">Browse the shop</Link></div>} />
         </Routes>
       </main>
       <Footer />

@@ -1,19 +1,20 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
 export default function Register() {
   const { register } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
     const ok = await register(form);
     setLoading(false);
-    if (ok) navigate("/");
+    if (ok) navigate(location.state?.from === "/checkout" ? "/checkout" : "/", { replace: true });
   };
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
@@ -63,12 +64,12 @@ export default function Register() {
               id="reg-password"
               type="password"
               className="cl-input"
-              placeholder="At least 8 characters"
+              placeholder="At least 12 characters"
               value={form.password}
               onChange={set("password")}
               required
-              minLength={6}
               autoComplete="new-password"
+              minLength={12}
             />
           </div>
 
@@ -84,7 +85,7 @@ export default function Register() {
 
         <div className="auth-footer-text">
           Already have an account?{" "}
-          <Link to="/login">Sign in</Link>
+          <Link to="/login" state={location.state}>Sign in</Link>
         </div>
       </div>
     </div>
